@@ -56,11 +56,10 @@ export const connectDB = async () => {              //Connects to MongoDB
     });
     console.log('MongoDB connected');
 
-    await fixIndexes();
+    if (!process.env.VERCEL) await fixIndexes();
   } catch (error) {
     console.error('MongoDB connection error:', error.message);
     console.error('Make sure MongoDB is running and the connection string is correct.');
-    console.error('Connection string:', process.env.MONGO_URI || process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/vinyl_demo');
-    process.exit(1);
+    throw error;
   }
 };

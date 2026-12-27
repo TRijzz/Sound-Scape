@@ -288,7 +288,7 @@ export const register = async (req, res) => {        //Registers user and return
       });
     }
 
-    const user = await User.create({ name, email, password, username, avatar_url });
+    const user = await User.create({ name, email, password, username, avatar_url });        //User created 
     const { accessToken, refreshToken } = generateTokens(user);
     user.refreshTokenHash = await bcrypt.hash(refreshToken, 10);
 
@@ -321,7 +321,7 @@ export const register = async (req, res) => {        //Registers user and return
       console.warn('Email send failed (signup verification):', mailErr.message);
     });
 
-    res.status(201).json({
+    res.status(201).json({                    //Registration Success response
       accessToken,
       refreshToken,
       user: buildAuthUserPayload(user)

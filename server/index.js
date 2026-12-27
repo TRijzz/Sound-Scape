@@ -31,10 +31,12 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicDir = path.resolve(__dirname, '../public');
+if (!process.env.VERCEL) {
 app.use('/songs', express.static(path.join(publicDir, 'songs')));
 app.use('/images', express.static(path.join(publicDir, 'images')));
 app.use('/lyrics', express.static(path.join(publicDir, 'lyrics')));
 app.use('/misc', express.static(path.join(publicDir, 'misc')));
+}
 
 app.use(cors({            //Applies cors middleware to allow cross-origin requests from frontend
   origin: true, 
@@ -54,6 +56,7 @@ app.use(passport.initialize());
 const PORT = process.env.PORT || 5000;
 
 // DB
+if (!process.env.VERCEL) {
 connectDB().then(() => {            // Conneccts MongoDB and starts server
   app.listen(PORT, () => {
     console.log(`API listening on port ${PORT}`);
@@ -86,9 +89,11 @@ connectDB().then(() => {            // Conneccts MongoDB and starts server
   });
 });
 
+}
+
 // Healthcheck
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", message: "Backend is running on Render!" });
+  res.json({ status: "ok", message: "Backend is running!" });
 });
 
 // Placeholder image (SVG) for missing artwork
@@ -168,7 +173,7 @@ app.use('/api/lyrics', lyricRoutes);
 app.use('/api/vinyls', vinylRoutes);
 app.use('/api/payments', paymentRoutes);
 
-if (process.env.NODE_ENV === 'production') {
+if (!process.env.VERCEL && process.env.NODE_ENV === 'production') {
   const buildPath = path.resolve(__dirname, '../build');
   app.use(express.static(buildPath));
   app.use((req, res, next) => {
@@ -176,7 +181,7 @@ if (process.env.NODE_ENV === 'production') {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(buildPath, 'index.html'));
   });
-} else {
+} else if (!process.env.VERCEL) {
   // In development, redirect non-API GET requests to the frontend dev server
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
@@ -212,3 +217,5 @@ app.use((err, req, res, next) => {        //Error Handler
   console.error(err);
   res.status(err.status || 500).json({ message: err.message || 'Server Error' });
 });
+
+export default app;
