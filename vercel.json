@@ -4,7 +4,11 @@
   "outputDirectory": "build",
   "rewrites": [
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/api/:path*",
+      "destination": "/api/index?__apiPath=:path*"
+    },
+    {
+      "source": "/((?!api(?:/|$)|static(?:/|$)|songs(?:/|$)|images(?:/|$)|lyrics(?:/|$)|misc(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

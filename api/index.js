@@ -3,6 +3,13 @@ let initialization;
 
 module.exports = async (req, res) => {
   try {
+    // Restore the Express route after the Vercel rewrite.
+    const url = new URL(req.url, 'http://localhost');
+    const apiPath = url.searchParams.get('__apiPath') || req.query?.__apiPath;
+    if (apiPath) {
+      url.searchParams.delete('__apiPath');
+      req.url = `/api/${String(apiPath).replace(/^\/+/, '')}${url.search}`;
+    }
     if (!initialization) {
       initialization = Promise.all([
         import('../server/index.js'),
