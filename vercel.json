@@ -11,5 +11,10 @@
       "source": "/((?!api(?:/|$)|static(?:/|$)|songs(?:/|$)|images(?:/|$)|lyrics(?:/|$)|misc(?:/|$)).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/index.js": {
+      "excludeFiles": "{public,build,dbdump}/**"
+    }
+  }
 }
